@@ -1,0 +1,29 @@
+name: GII Daily Gold Report
+on:
+  schedule:
+    - cron: "0 10 * * *" # 13:00 Asia/Baghdad (UTC+3)
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gii-daily-report
+  cancel-in-progress: false
+jobs:
+  daily-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Send daily market brief
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python daily_report.py
