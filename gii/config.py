@@ -12,7 +12,7 @@ DEPARTMENTS = [
 ]
 # 308 branch definitions are distributed deterministically across 20 departments.
 BRANCH_COUNTS = [16] * 8 + [15] * 12
-AGENTS_PER_BRANCH = [6] * 156 + [5] * 152  # 1,696? See registry note below.
+
 TOTAL_BRANCHES = sum(BRANCH_COUNTS)
 # Exact institutional planning targets; these are registry slots, not 1,844 live LLMs.
 PLANNED_AGENT_SLOTS = 1844
