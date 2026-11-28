@@ -17,10 +17,10 @@ def build_registry():
             })
             branch_no += 1
     # Allocate exactly 1,844 planning slots across 308 branches:
-    # 152 branches receive 6 slots, and 156 receive 5 slots.
+    # 304 branches receive 6 slots, and 4 receive 5 slots.
     agent_no = 1
     for index, branch in enumerate(branches):
-        slot_count = 6 if index < 152 else 5
+        slot_count = 6 if index < 304 else 5
         branch["agents"] = []
         for slot in range(slot_count):
             branch["agents"].append({
