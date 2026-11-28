@@ -6,6 +6,8 @@ from zoneinfo import ZoneInfo
 from gii.config import SYSTEMS, DEPARTMENTS, BRANCH_COUNTS, PLANNED_AGENT_SLOTS, SOURCES, TRIAL_DAYS
 from gii.market_data import fetch_market_snapshot, fetch_gold_history
 from gii.storage import init_db, save_local_quote, latest_local_quote, forecasts
+from gii.news import fetch_news
+from gii.registry import BRANCH_REGISTRY
 
 st.set_page_config(page_title="GII – Gold Data", page_icon="🟡", layout="wide")
 st.markdown("""<style>
@@ -19,7 +21,7 @@ init_db()
 
 st.sidebar.markdown("# 🟡 GII")
 st.sidebar.caption("GOLD DATA · INTELLIGENCE INSTITUTE")
-page = st.sidebar.radio("ناوەڕۆک", ["داشبۆرد", "بازاڕ و نرخ", "زێڕی هەولێر", "پێشبینی و وردبینی", "ساختاری دامەزراوە", "سەرچاوەکان"])
+page = st.sidebar.radio("ناوەڕۆک", ["داشبۆرد", "بازاڕ و نرخ", "هەواڵ", "زێڕی هەولێر", "پێشبینی و وردبینی", "ساختاری دامەزراوە", "سەرچاوەکان"])
 st.sidebar.info("ماوەی تاقیکردنەوە: 90 ڕۆژ · زانیارییە، نەک ڕاوێژی مامەڵەکردن")
 st.title("🟡 GII – GOLD DATA")
 st.caption("Global Gold Intelligence · Erbil / Asia-Baghdad")
@@ -52,6 +54,24 @@ if page in ["داشبۆرد", "بازاڕ و نرخ"]:
         st.plotly_chart(px.line(hist, x=hist.columns[0], y="Close", title="Gold spot · USD / troy ounce"), use_container_width=True)
     else:
         st.info("مێژووی نرخ بۆ ئێستا بەردەست نییە.")
+
+elif page == "هەواڵ":
+    st.subheader("چاودێری هەواڵی جیهانی")
+    st.caption("سەردێڕەکان لە RSS کۆدەکرێنەوە؛ بۆ خوێندنەوە و پشتڕاستکردنەوە سەردانی سەرچاوەی ڕەسەن بکە.")
+    @st.cache_data(ttl=900, show_spinner=False)
+    def news_items():
+        return fetch_news()
+    items = news_items()
+    if not items:
+        st.warning("هەواڵ بەردەست نییە؛ پەیوەندی ئینتەرنێت یان RSS پشکنە.")
+    for item in items:
+        st.markdown("**" + item["topic"] + " · " + item["source"] + "**")
+        if item["url"]:
+            st.markdown("[" + item["title"] + "](" + item["url"] + ")")
+        else:
+            st.write(item["title"])
+        st.caption(item["published"])
+        st.divider()
 
 elif page == "زێڕی هەولێر":
     st.subheader("نرخی زێڕی هەولێر")
@@ -86,14 +106,14 @@ elif page == "ساختاری دامەزراوە":
     a.metric("سیستەمی سەرەکی", len(SYSTEMS))
     b.metric("بەشی سەرەکی", len(DEPARTMENTS))
     c.metric("لقی پلاندانراو", sum(BRANCH_COUNTS))
-    st.metric("شوێنی ئەیجێنت لە پلانداناندا", f"{PLANNED_AGENT_SLOTS:,}")
+    st.metric("شوێنی ئەیجێنت لە پلانداناندا", f"{sum(len(b['agents']) for b in BRANCH_REGISTRY):,}")
     st.caption("ئەم ژمارانە پلانی دامەزراوەن؛ واتای ئەوە نییە 1,844 مۆدێلی AI بە شێوەی live کار دەکەن. هەر ئەیجێنتێک پێویستی بە ئەرک، داتا، runtime و تێچووی دیاریکراو هەیە.")
     st.markdown("**10 سیستەمی سەرەکی**")
     st.write(" · ".join(SYSTEMS))
     st.markdown("**20 بەش**")
     st.dataframe(pd.DataFrame({"بەش":DEPARTMENTS,"لقی پلاندانراو":BRANCH_COUNTS}), use_container_width=True, hide_index=True)
 
-else:
+elif page == "سەرچاوەکان":
     st.subheader("کاتەلۆگی سەرچاوەکان")
     st.caption(f"{len(SOURCES)} سەرچاوەی سەرەتایی تۆمارکراون. گەیشتن بە 100 سەرچاوە تەنها دوای پشکنینی بەردەوامی، مۆڵەت و کوالیتی داتا.")
     st.dataframe(pd.DataFrame(SOURCES, columns=["ناو","لینک","جۆری داتا"]), use_container_width=True, hide_index=True)
